@@ -25,3 +25,5 @@
 
 # Opcional: ignorar o PDF final se você não quiser versioná-lo
 # *.pdf
+
+.agents/

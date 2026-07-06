@@ -4,74 +4,45 @@
 \chapter[Introdução]{Introdução}
 \label{chap:introducao}
 
-Sistemas corporativos têm adotado Inteligência Artificial Generativa em
-atividades que envolvem interpretação de linguagem natural, consulta a
-bases documentais e geração de respostas para apoio ao atendimento. Em
-ambientes técnicos, esse uso ganha importância porque muitas demandas
-dependem de documentação extensa, regras de negócio específicas e
-compreensão do contexto em que a dúvida foi formulada.
+A pecuária de corte consolida-se como um dos pilares do agronegócio brasileiro, desempenhando papel estratégico na geração de renda, empregos, segurança alimentar e saldo positivo na balança comercial do país \cite{embrapa2024pecuaria}. De acordo com o Instituto Brasileiro de Geografia e Estatística (IBGE), o Brasil possui o maior rebanho comercial de bovinos do mundo, contabilizando aproximadamente 238 milhões de cabeças em 2024 \cite{ibge2024pecuaria}. Este número, que supera a própria população humana do país, reforça a posição do Brasil como uma das principais potências mundiais na produção e exportação de carne bovina, movimentando uma extensa e complexa cadeia produtiva \cite{abiec2024}.
+
+Neste cenário de alta competitividade, a nutrição animal desponta como um dos fatores mais determinantes para o sucesso da atividade. O manejo nutricional influencia diretamente a produtividade, a rentabilidade e a qualidade final da carne produzida \cite{embrapa2024gado}. Em sistemas de produção modernos, especialmente em modelos intensivos e de confinamento, a alimentação representa o maior custo operacional da atividade, podendo corresponder a fatias de 60\% a 80\% dos custos totais \cite{cna2024senar}. Dietas rigorosamente balanceadas permitem maior ganho de peso diário, melhor conversão alimentar e redução do ciclo de produção, transformando a nutrição de um mero componente operacional em uma ferramenta estratégica de gestão \cite{embrapa2024busca}.
 
 %--------------------------------------------------
-\section{Motivação}
+\section{Motivação e Problema de Pesquisa}
 \label{sec:motivacao}
 
-Em uma empresa de software do segmento de gestão empresarial, esse
-problema se manifestou em uma solução de IA usada tanto no atendimento a
-clientes quanto no apoio a analistas internos. A arquitetura inicial
-funcionava em casos mais simples, mas seu comportamento em situações
-reais revelou limitações. As respostas demoravam, os trechos recuperados
-da base de conhecimento nem sempre correspondiam à necessidade do
-usuário, e perguntas ambíguas ou incompletas geravam resultados pouco
-úteis.
+Apesar da importância inquestionável de uma nutrição de precisão, a realidade tecnológica dos pequenos e médios produtores rurais brasileiros ainda destoa daquela observada em grandes propriedades tecnificadas. Atualmente, a formulação da dieta para o rebanho nessas propriedades de menor porte é realizada, muitas vezes, de maneira empírica ou com grande dependência de cálculos manuais e planilhas eletrônicas rudimentares, baseando-se em tabelas impressas de requerimentos nutricionais. 
 
-Na prática, isso afetava a operação. Quando a resposta gerada não
-atendia à demanda, o analista precisava retomar a busca manualmente,
-consultar documentação adicional ou reformular a pergunta. Para o
-cliente, o efeito era um tempo de espera maior e menos confiança na
-automação. O problema, portanto, não era apenas técnico; ele
-comprometia a produtividade e a qualidade do atendimento.
+Embora existam no mercado softwares avançados dedicados à formulação de dietas bovinas, tais sistemas são majoritariamente voltados para grandes confinamentos, zootecnistas, cooperativas e indústrias de ração. Esses softwares apresentam barreiras significativas para o pequeno produtor, que incluem alto custo de licenciamento, interfaces demasiadamente complexas, necessidade de capacitação técnica avançada e excesso de funcionalidades que fogem à demanda diária da fazenda. Como consequência, o produtor torna-se altamente dependente da visita pontual de um técnico; quando a disponibilidade ou o preço de um insumo varia na região (como a substituição de milho por sorgo\footnote{O sorgo é um cereal amplamente utilizado na nutrição animal, frequentemente empregado como alternativa ao milho por possuir valor energético semelhante e maior resistência a períodos de seca.}), o produtor encontra dificuldades para reajustar a dieta por conta própria sem comprometer o balanceamento nutricional do lote.
+
+Dessa forma, o problema de pesquisa que norteia este trabalho pode ser sintetizado na seguinte questão: \textit{Como prover suporte computacional acessível, intuitivo e de baixo custo para que pequenos e médios produtores rurais consigam determinar a dieta ótima para o gado de corte, otimizando recursos com base em variáveis zootécnicas e na disponibilidade de insumos locais?}
 
 %--------------------------------------------------
 \section{Justificativa}
 \label{sec:justificativa}
 
-O presente trabalho relata parte dessa dificuldade. O foco está na análise da
-evolução de uma arquitetura de Inteligência Artificial Generativa usada
-em atendimento técnico, considerando a transição de uma abordagem
-sequencial para um modelo mais flexível, capaz de lidar com consultas
-complexas e ambíguas. O estudo aborda um problema concreto de engenharia
-de software, em um contexto corporativo onde desempenho e precisão são
-exigências da rotina operacional, não apenas características desejáveis.
+A resolução deste problema apresenta grande relevância socioeconômica e tecnológica. Ao democratizar o acesso a ferramentas computacionais de suporte à decisão, possibilita-se que pequenos e médios produtores melhorem seus índices zootécnicos e financeiros, fortalecendo uma parcela vulnerável, porém essencial, do agronegócio nacional. 
+
+Do ponto de vista tecnológico e acadêmico, o desenvolvimento de uma aplicação \textit{web full stack} acessível e responsiva preenche uma lacuna de inovação no mercado de \textit{agritechs}. Soluções que alinhem mobilidade, facilidade de uso e algoritmos precisos de cálculo nutricional fomentam a inclusão digital no campo, promovendo a chamada agropecuária de precisão para produtores que, historicamente, permaneceram à margem desses avanços.
 
 %--------------------------------------------------
 \section{Objetivos}
 \label{sec:objetivos}
 
-O objetivo geral é analisar a evolução dessa arquitetura, identificando
-as limitações do modelo inicial e descrevendo a mudança arquitetural
-realizada.
+O objetivo geral deste trabalho é desenvolver e validar um protótipo de aplicação \textit{web full stack} capaz de atuar como um sistema de suporte à decisão para produtores rurais de gado de corte, automatizando o cálculo e a recomendação da quantidade ótima de ingredientes da dieta com base em dados zootécnicos e disponibilidade de alimentos.
 
-Os objetivos específicos são:
+Para alcançar o objetivo geral, definem-se os seguintes objetivos específicos:
 
 \begin{enumerate}[label=\alph*)]
-    \item descrever o contexto de uso da solução;
-    \item identificar os limites da arquitetura inicial;
-    \item apresentar a evolução proposta no estudo de caso;
-    \item discutir os ganhos observados a partir dessa mudança, tanto do ponto de vista técnico quanto operacional.
+    \item levantar e documentar os modelos matemáticos e requisitos envolvidos no cálculo nutricional de bovinos de corte;
+    \item especificar e projetar a arquitetura de software (front-end, back-end e banco de dados) para a aplicação web;
+    \item desenvolver o protótipo funcional, integrando a interface de entrada de dados com o motor de formulação da dieta;
+    \item validar a precisão dos cálculos da dieta recomendada e avaliar a utilidade do protótipo desenvolvido.
 \end{enumerate}
 
 %--------------------------------------------------
-\section{Organização dos capítulos}
+\section{Organização do Trabalho}
 \label{sec:organizacao}
 
-O restante do trabalho está organizado da seguinte forma:
-o Capítulo~\ref{chap:fundamentacao} apresenta a fundamentação teórica,
-com os conceitos necessários para compreensão do estudo;
-o Capítulo~\ref{chap:trabalhos_relacionados} discute trabalhos
-relacionados ao tema;
-o Capítulo~\ref{chap:desenvolvimento} descreve o desenvolvimento da
-solução, incluindo a arquitetura inicial e a evolução realizada;
-o Capítulo~\ref{chap:experimentos} apresenta os experimentos conduzidos
-e os resultados obtidos;
-e o Capítulo~\ref{chap:conclusao} reúne as considerações finais e
-sugestões de trabalhos futuros.
+O presente trabalho está estruturado da seguinte forma: o Capítulo~\ref{chap:fundamentacao} apresenta a fundamentação teórica, discutindo conceitos de nutrição de gado de corte e tecnologias \textit{web full stack}; o Capítulo~\ref{chap:trabalhos_relacionados} analisa trabalhos e sistemas correlatos existentes; o Capítulo~\ref{chap:desenvolvimento} detalha a arquitetura, o motor de cálculo e a implementação do software; o Capítulo~\ref{chap:experimentos} expõe os testes de validação da ferramenta; e, por fim, o Capítulo~\ref{chap:conclusao} reúne as considerações finais e sugestões para trabalhos futuros.

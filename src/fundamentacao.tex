@@ -4,236 +4,202 @@
 \chapter[Fundamentação Teórica]{Fundamentação Teórica}
 \label{chap:fundamentacao}
 
-Este capítulo apresenta os conceitos e abordagens que fundamentam o
-estudo. São discutidos modelos de linguagem, o paradigma
-\textit{Retrieval-Augmented Generation}, suas limitações em
-implementações sequenciais, arquiteturas baseadas em agentes, grafos de
-execução, representação vetorial, gerenciamento de contexto e
-escalabilidade.
+Este capítulo apresenta os conceitos teóricos fundamentais para a compreensão deste trabalho. O referencial está estruturado em dois grandes blocos: o primeiro foca no domínio do negócio, abordando a pecuária de corte e a ciência da nutrição animal; o segundo bloco concentra-se na solução tecnológica, discutindo sistemas de suporte à decisão e os princípios do desenvolvimento de software para aplicações \textit{web full stack}.
 
 %--------------------------------------------------
-\section{Inteligência Artificial Generativa e modelos de linguagem}
-\label{sec:fund_iag_llm}
+\section{Fundamentos da Nutrição de Bovinos de Corte}
+\label{sec:fund_nutricao}
 
-Modelos de linguagem de grande porte (\textit{Large Language Models},
-LLMs) são sistemas treinados em grandes volumes de texto para prever a
-próxima unidade linguística de uma sequência. A arquitetura
-\textit{Transformer}, proposta por Vaswani et al. (2017)
-\cite{vaswani2017attention}, estabeleceu a base para esses modelos ao
-introduzir o mecanismo de atenção como alternativa a redes recorrentes e
-convolucionais. Segundo Bommasani et al. (2021)
-\cite{bommasani2021foundation}, esses modelos passaram a ser usados em
-tarefas como geração textual, sumarização, resposta a perguntas e
-execução de instruções em linguagem natural. Esse avanço ampliou o campo
-de aplicação da IA generativa, mas também levantou questionamentos sobre
-sua confiabilidade fora de ambientes controlados.
+A nutrição de bovinos de corte é uma ciência fundamental para a otimização da produtividade agropecuária. Para que um sistema computacional de suporte à decisão opere com eficácia nesse domínio, é imperativo compreender as bases biológicas que regem o desenvolvimento animal e a formulação de dietas.
 
-A capacidade de produzir texto coerente não equivale à capacidade de
-responder com base factual segura. Em aplicações corporativas, esse
-problema se torna mais sensível: respostas incorretas, inferências sem
-base documental ou generalizações indevidas podem comprometer atividades
-de atendimento e apoio à decisão. Por isso, autores da área passaram a
-discutir formas de combinar a capacidade linguística dos LLMs com
-mecanismos de acesso a conhecimento externo, de modo a reduzir a
-dependência exclusiva da memória paramétrica do modelo.
+\subsection{Fases de Desenvolvimento e Objetivos Nutricionais}
 
-Entre essas abordagens, a arquitetura
-\textit{Retrieval-Augmented Generation} (RAG) se consolidou como uma das
-mais recorrentes na literatura recente, por propor a combinação entre
-recuperação de informação e geração de linguagem natural
-\cite{gao2024rag_survey}.
+A nutrição do gado de corte varia conforme a fase de desenvolvimento do animal, dado que cada etapa possui objetivos produtivos distintos. Nas fases iniciais, busca-se o crescimento da estrutura corporal, enquanto nas fases finais o foco redireciona-se para a maximização do ganho de peso e o acabamento da carcaça \cite{embrapa2024gado}. A Tabela~\ref{tab:fases_desenvolvimento} resume essas diferenças.
 
-%--------------------------------------------------
-\section{Retrieval-Augmented Generation (RAG)}
-\label{sec:fund_rag}
+\begin{table}[htb]
+\centering
+\caption{Fases de desenvolvimento e objetivos nutricionais}
+\label{tab:fases_desenvolvimento}
+\begin{tabular}{|l|p{6cm}|p{6cm}|}
+\hline
+\textbf{Fase} & \textbf{Objetivo da nutrição} & \textbf{Características da dieta} \\ \hline
+\textbf{Cria} & Garantir crescimento saudável, imunidade e formação corporal. & Leite materno, pastagem de qualidade e suplementação \textit{creep-feeding}. \\ \hline
+\textbf{Recria} & Promover crescimento de ossos e músculos, preparando para a terminação. & Dieta rica em proteína, minerais e energia moderada. \\ \hline
+\textbf{Terminação} & Maximizar o ganho de peso e o acabamento da carcaça para o abate. & Alta densidade energética e maior participação de grãos. \\ \hline
+\end{tabular}
+\fonte{Adaptado de \citeonline{pires2010}.}
+\end{table}
 
-O paradigma \textit{Retrieval-Augmented Generation} foi formalizado por
-Lewis et al. (2020) \cite{lewis2020rag} como uma arquitetura que combina recuperação de
-informação com geração textual. A consulta do usuário é usada para
-recuperar trechos semanticamente relevantes em uma base externa, e esses
-trechos passam a compor o contexto do modelo gerador. Segundo Lewis et
-al. (2020) \cite{lewis2020rag}, essa estratégia reduz a dependência do conhecimento
-internalizado pelo modelo e favorece respostas apoiadas em fontes mais
-específicas e atualizáveis.
+Na fase de cria (do nascimento ao desmame), o objetivo central é garantir um crescimento saudável, desenvolvimento do sistema imunológico e boa formação corporal, tendo como base alimentar o leite materno e a pastagem, com possível suplementação (\textit{creep-feeding}\footnote{O \textit{creep-feeding} é uma técnica de suplementação alimentar exclusiva para bezerros em fase de amamentação. Utiliza-se um cercado no cocho que permite apenas a entrada dos bezerros, impedindo que as vacas adultas consumam a ração.}). Na recria, o foco passa a ser o desenvolvimento de ossos e músculos, preparando o animal para a terminação. Nessa fase, a dieta exige um teor maior de proteína e minerais, com níveis moderados de energia, visando um ganho de peso consistente sem estimulação excessiva de deposição de gordura. Por fim, na engorda ou terminação, o animal já possui grande parte da sua estrutura formada, e o objetivo passa a ser o ganho de peso rápido. Consequentemente, a dieta altera-se drasticamente, exigindo alta densidade energética, maior participação de grãos e menor proporção de forragens volumosas \cite{nasem2016}.
 
-A contribuição do RAG está em viabilizar o uso de modelos de linguagem em
-domínios onde o conhecimento precisa ser constantemente atualizado ou
-validado a partir de bases externas. Em contextos organizacionais, isso
-inclui manuais técnicos, bases de ajuda, documentos normativos e
-repositórios internos. Ainda assim, a qualidade da resposta final
-depende diretamente da qualidade do processo de recuperação. Quando os
-trechos retornados não são adequados ao problema, o modelo gera
-respostas com base em contexto insuficiente ou irrelevante.
+\subsection{Parâmetros Nutricionais: Proteína Bruta (PB) e Nutrientes Digestíveis Totais (NDT)}
 
-Embora o RAG represente um avanço, sua eficácia depende de decisões
-sobre representação vetorial, estratégia de busca, segmentação
-documental e uso do contexto recuperado. Essas limitações ficam mais
-evidentes quando a arquitetura é implementada de forma sequencial e
-rígida.
+Na avaliação e formulação de dietas bovinas, dois indicadores destacam-se como os pilares do balanceamento nutricional: a Proteína Bruta (PB) e os Nutrientes Digestíveis Totais (NDT). Em uma analogia direta, a proteína fornece os ``tijolos'' (material estrutural), enquanto a energia fornece a ``força de trabalho'' (metabolismo) para a síntese de tecidos \cite{brcorte2024}.
 
-%--------------------------------------------------
-\section{Limitações de arquiteturas RAG sequenciais}
-\label{sec:fund_limites_rag}
+A Proteína Bruta representa a quantidade total de proteína presente no alimento, estimada através do teor de nitrogênio. É essencial para a formação muscular, crescimento ósseo e funcionamento dos sistemas imunológico e reprodutivo. Em ruminantes, a proteína também desempenha o papel vital de nutrir os microrganismos do rúmen, os quais são responsáveis por degradar alimentos fibrosos e produzir proteína microbiana. 
 
-Na implementação mais comum, sistemas RAG seguem um fluxo linear: a
-pergunta é recebida, os documentos são recuperados, o contexto é montado
-e a resposta é gerada. Esse modelo sequencial é útil por sua
-simplicidade, sobretudo em cenários iniciais de implantação. Porém, a
-literatura recente mostra que esse fluxo apresenta limitações quando o
-problema exige refinamento progressivo da busca, reinterpretação da
-consulta ou múltiplas etapas de decisão.
+Os Nutrientes Digestíveis Totais (NDT), por sua vez, estimam a energia aproveitável presente nos alimentos. Como quase todas as funções biológicas demandam energia, o NDT influencia diretamente a manutenção metabólica, a movimentação e a deposição de tecido adiposo e muscular \cite{nasem2016}. O equilíbrio entre PB e NDT é crucial: o excesso de proteína sem energia adequada resulta em ineficiência e desperdício metabólico, enquanto o excesso de energia com déficit proteico restringe a formação muscular e prejudica a digestibilidade das fibras.
 
-Um dos problemas mais discutidos é a dificuldade de lidar com consultas
-ambíguas ou incompletas. Quando a pergunta chega com pouca precisão, a
-recuperação inicial pode trazer trechos genéricos ou apenas
-tangencialmente relacionados ao caso. O contexto enviado ao modelo deixa
-de ajudar e passa a competir internamente por atenção, o que compromete
-a resposta. Liu et al. (2024) \cite{liu2024lost} demonstraram que
-modelos de linguagem tendem a utilizar melhor as informações posicionadas
-no início ou no final do contexto, com degradação significativa quando a
-informação relevante está no meio de entradas longas. Esse fenômeno,
-tratado na prática como poluição de contexto,
-é comum em cenários de atendimento técnico, onde a formulação do
-problema depende de detalhes operacionais e de negócio.
+\subsection{Classificação dos Alimentos: Volumosos e Concentrados}
 
-Outro limite do pipeline sequencial é a ausência de reavaliação durante
-a execução. Depois da primeira recuperação, o sistema normalmente não
-reconsidera a estratégia de busca, não solicita esclarecimentos e não
-escolhe outra ação intermediária antes de responder. Na prática, o
-sistema tende a responder cedo demais, mesmo sem dispor do melhor
-contexto possível. É nesse ponto que a literatura passa a discutir o uso
-de agentes como alternativa.
+Os alimentos fornecidos aos bovinos dividem-se tecnicamente em duas categorias principais, com funções fisiológicas complementares \cite{embrapa2024gado}, cujas principais diferenças estão sumarizadas na Tabela~\ref{tab:volumosos_concentrados}.
+
+\begin{table}[htb]
+\centering
+\caption{Diferenças técnicas entre alimentos volumosos e concentrados}
+\label{tab:volumosos_concentrados}
+\begin{tabular}{|l|p{5.5cm}|p{5.5cm}|}
+\hline
+\textbf{Característica} & \textbf{Volumosos} & \textbf{Concentrados} \\ \hline
+\textbf{Exemplos} & Pastagem, silagem, feno, cana & Milho, farelo de soja, sorgo \\ \hline
+\textbf{Teor de fibra} & Alto & Baixo \\ \hline
+\textbf{Dens. energética} & Baixa a média & Alta \\ \hline
+\textbf{Veloc. digestão} & Mais lenta & Mais rápida \\ \hline
+\textbf{Principal função} & Manter saúde do rúmen & Fornecer energia/proteína \\ \hline
+\end{tabular}
+\fonte{Adaptado de \citeonline{berchielli2011}.}
+\end{table}
+
+Os volumosos (como pastagens, silagem, feno e cana-de-açúcar) caracterizam-se pelo alto teor de fibra, especialmente a Fibra em Detergente Neutro (FDN) e Fibra em Detergente Ácido (FDA). Eles possuem menor densidade energética e proteica, mas são indispensáveis para a manutenção da saúde digestiva do ruminante, pois estimulam a mastigação, a ruminação, a produção de saliva e a motilidade do rúmen, prevenindo distúrbios como a acidose ruminal.
+
+Os concentrados, em contrapartida, possuem baixo teor de fibra e alta densidade de nutrientes. Subdividem-se em concentrados energéticos (como milho e sorgo), que fornecem a energia necessária para a terminação, e concentrados proteicos (como farelo de soja), que suprem a demanda de aminoácidos. A formulação de uma dieta exata consiste em encontrar o equilíbrio entre a proporção de volumosos (para a saúde ruminal) e concentrados (para o desempenho produtivo).
+
+\subsection{Sistemas de Criação: Pasto versus Confinamento}
+
+O ambiente em que o gado é criado altera substancialmente as exigências nutricionais e o manejo prático da dieta (conforme comparativo na Tabela~\ref{tab:pasto_confinamento}). No sistema a pasto, o consumo e a qualidade da forragem estão sujeitos a variáveis climáticas e agronômicas \cite{embrapa2024gado}. Os animais gastam mais energia com locomoção, o que torna o ganho de peso mais variável, exigindo do produtor estratégias de suplementação mineral ou proteico-energética para compensar déficits estacionais.
+
+\begin{table}[htb]
+\centering
+\caption{Comparativo nutricional entre sistemas de criação}
+\label{tab:pasto_confinamento}
+\begin{tabular}{|l|p{5cm}|p{5cm}|}
+\hline
+\textbf{Aspecto} & \textbf{Sistema a Pasto} & \textbf{Confinamento} \\ \hline
+\textbf{Principal alimento} & Pastagem nativa ou cultivada & Dieta formulada no cocho \\ \hline
+\textbf{Controle da dieta} & Baixo (depende do clima) & Alto (pesagem e mistura exata) \\ \hline
+\textbf{Consumo de MS} & Difícil de medir com precisão & Medido e ajustado diariamente \\ \hline
+\textbf{Custo alimentar} & Menor (suplementação) & Maior (alta dependência de grãos) \\ \hline
+\end{tabular}
+\fonte{Adaptado de \citeonline{reis2024}.}
+\end{table}
+
+Já no sistema de confinamento, o ambiente é altamente controlado. A alimentação é integralmente formulada e fornecida no cocho, possibilitando a medição exata do consumo e da sobra diária. Como o animal apresenta menor gasto energético com locomoção, uma parcela maior da dieta é direcionada à deposição de tecido, resultando em um ganho de peso mais acelerado e previsível. Do ponto de vista computacional, a modelagem para confinamentos exige algoritmos capazes de definir as proporções de múltiplos ingredientes simultaneamente para suprir todas as necessidades do animal.
 
 %--------------------------------------------------
-\section{Arquiteturas baseadas em agentes e uso de ferramentas}
-\label{sec:fund_agentes}
+\section{Formulação de Dietas e Modelagem Matemática}
+\label{sec:fund_modelagem}
 
-Arquiteturas baseadas em agentes ganharam força à medida que modelos de
-linguagem passaram a ser usados não apenas para gerar a resposta final,
-mas também para participar da execução da tarefa. Wei et al. (2022)
-\cite{wei2022chain} mostraram que a geração de passos intermediários de
-raciocínio melhora a capacidade dos modelos em tarefas complexas.
-Schick et al. (2024) \cite{schick2024toolformer} demonstraram que
-modelos podem aprender a acionar ferramentas externas de forma autônoma.
-Segundo Yao et al. (2023) \cite{yao2023react}, abordagens que combinam
-raciocínio e ação permitem que o modelo decomponha problemas em etapas,
-interaja com fontes externas e revise o próprio caminho durante a
-resolução. Em vez de um fluxo único e fixo, há um processo iterativo em
-que o sistema decide o próximo passo com base no estado atual da tarefa.
+A formulação de dietas em zootecnia trata-se, em sua essência, de um problema de otimização matemática com restrições biológicas. Para que o software calcule a combinação ideal de ingredientes, é necessário compreender a principal limitação física desse processo: a capacidade de ingestão do animal.
 
-Esse tipo de arquitetura é útil quando a primeira interpretação da
-consulta não basta. O modelo pode refinar a busca, acionar uma
-ferramenta específica, resumir saídas intermediárias ou solicitar mais
-contexto antes de formular a resposta final. O ganho não está apenas na
-geração textual, mas na capacidade de adaptar o fluxo ao problema.
+\subsection{O Conceito de Matéria Seca (MS)}
 
-Em cenários de atendimento técnico, essa diferença importa. Muitas
-demandas não falham por ausência de informação, mas porque o problema do
-usuário precisa ser melhor interpretado antes que a busca produza
-contexto útil. Nesse sentido, arquiteturas baseadas em agentes aparecem
-na literatura como alternativa para situações em que a resposta depende
-de interação entre raciocínio, recuperação e decisão intermediária.
+Para estabelecer bases de cálculo padronizadas, a nutrição animal trabalha com o conceito de Matéria Seca (MS). A MS consiste na fração do alimento que resta após a completa extração de sua água. Dois alimentos podem ter o mesmo peso natural, mas fornecer concentrações de nutrientes completamente distintas \cite{brcorte2024}. 
 
-%--------------------------------------------------
-\section{Grafos de execução e orquestração de estados}
-\label{sec:fund_langgraph}
+\begin{table}[htb]
+\centering
+\caption{Proporção aproximada de água e Matéria Seca (MS) em alimentos comuns}
+\label{tab:materia_seca}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Alimento} & \textbf{Água (\%)} & \textbf{Matéria Seca - MS (\%)} \\ \hline
+Capim recém-cortado & 80 & 20 \\ \hline
+Silagem de milho & 65 & 35 \\ \hline
+Milho grão & 12 & 88 \\ \hline
+Farelo de soja & 10 & 90 \\ \hline
+\end{tabular}
+\fonte{Adaptado de \citeonline{berchielli2011}.}
+\end{table}
 
-Com o aumento da complexidade desses sistemas, mecanismos de
-orquestração que representem estados, transições e pontos de decisão
-passaram a ser mais valorizados tanto na literatura quanto na prática de
-desenvolvimento. Arquiteturas baseadas em grafos surgiram como
-alternativa para organizar fluxos de execução compostos por múltiplas
-etapas, ciclos e caminhos condicionais.
+Conforme ilustrado na Tabela~\ref{tab:materia_seca}, 10 kg de capim fresco (com cerca de 80\% de umidade) fornecem apenas 2 kg de matéria seca e, consequentemente, de nutrientes. Em contraste, 10 kg de milho grão (com apenas 12\% de umidade) entregam 8,8 kg de matéria seca. Para evitar cálculos enganosos, todas as formulações computacionais operam estritamente sobre os valores de matéria seca.
 
-Em vez de tratar o processo como uma sequência rígida de passos, a
-modelagem em grafo permite representar nós de execução, arestas de
-transição e condições de continuidade ou interrupção. Essa estrutura é
-útil quando o sistema precisa manter memória do estado atual, repetir
-buscas, interromper o fluxo para pedir mais informações ou combinar
-ferramentas distintas ao longo da tarefa.
+\subsection{O Limite de Consumo de MS na Modelagem Matemática}
 
-Do ponto de vista da engenharia de software, esse modelo também melhora
-a observabilidade da solução. A representação explícita dos estados
-facilita a análise do comportamento do sistema, a depuração de falhas e
-a medição de desempenho por etapa. Em ambientes produtivos, isso importa
-porque o sistema não precisa apenas funcionar; precisa também ser
-compreendido, mantido e evoluído.
+A principal restrição ao formular uma dieta para bovinos é a capacidade gástrica (tamanho do rúmen) do animal. Mesmo diante de uma ração perfeitamente balanceada, o bovino possui um limite diário de ingestão física de alimento. A pergunta inicial que o algoritmo deve responder é: qual o volume máximo de matéria seca que este animal suporta consumir diariamente?
+
+Para ilustrar o problema computacionalmente, suponha-se que um animal suporte um consumo máximo de $10$ kg de MS por dia. As quantidades a serem descobertas para cada ingrediente compõem as incógnitas do sistema (por exemplo, $x$ para milho, $y$ para farelo de soja e $z$ para silagem). A primeira e mais crítica equação de restrição do algoritmo será:
+
+\begin{equation}
+    x + y + z \leq 10 \mbox{ kg}
+\end{equation}
+
+Toda a carga exigida de Proteína Bruta, Nutrientes Digestíveis Totais, fibras, minerais e vitaminas deverá ser suprida dentro desse limite de 10 kg. A ausência ou a subestimação dessa restrição matemática resultaria em soluções computacionais válidas, porém biologicamente impraticáveis, acarretando em dietas volumosas demais, distúrbios ruminais e desperdício econômico no cocho \cite{nasem2016}.
+
+O desenvolvimento de um motor de cálculo de dietas, portanto, consiste na implementação de algoritmos (como a programação linear) que distribuam as exigências nutricionais dentro do limite biológico de consumo de matéria seca, priorizando sempre a solução de menor custo econômico para o produtor rural.
 
 %--------------------------------------------------
-\section{Embeddings e busca vetorial}
-\label{sec:fund_embeddings}
+\section{Sistemas de Suporte à Decisão (SSD) no Agronegócio}
+\label{sec:fund_ssd}
 
-A qualidade de um sistema RAG depende fortemente da forma como consultas
-e documentos são representados. Os \textit{embeddings} têm papel
-importante nesse processo, pois convertem textos em vetores numéricos que
-preservam relações de similaridade semântica. Em vez de depender apenas
-de correspondência lexical, a busca passa a considerar proximidade de
-significado entre a consulta e os documentos indexados.
+A formulação de dietas de custo mínimo envolve um elevado volume de dados e restrições complexas. Nesse contexto, a Ciência da Computação oferece ferramentas que vão além do mero registro de informações, atuando ativamente no auxílio aos processos cognitivos do produtor rural. 
 
-Essa abordagem é útil em contextos empresariais, onde o usuário
-frequentemente descreve o problema em termos informais, incompletos ou
-operacionais. A recuperação vetorial permite localizar trechos
-tecnicamente relacionados mesmo quando as palavras da consulta não
-coincidem com o vocabulário da base documental.
+\subsection{Definição e Arquitetura de um SSD}
 
-A eficácia dessa recuperação, porém, não depende apenas do modelo de
-embedding \cite{openai2024embeddings}. Segmentação dos documentos,
-estratégia de indexação, filtragem e escolha do mecanismo de busca
-interferem no resultado final. Abordagens híbridas que combinam busca
-vetorial com algoritmos de correspondência lexical como o BM25
-\cite{robertson2009bm25} têm sido adotadas para capturar tanto
-similaridade semântica quanto correspondência exata de termos. Em bases
-extensas, bancos vetoriais têm sido adotados para viabilizar esse tipo
-de consulta em escala, com tempo de resposta adequado a aplicações
-interativas.
+Um Sistema de Suporte à Decisão (SSD) é um sistema computacional interativo que integra bases de dados e modelos matemáticos para apoiar tomadores de decisão na resolução de problemas semiestruturados ou não estruturados \cite{turban2011}. É fundamental ressaltar que um SSD não toma a decisão pelo usuário; em vez disso, ele organiza informações, realiza simulações preditivas e expõe cenários prováveis para que o especialista humano faça a escolha final amparado em evidências técnicas e financeiras.
 
-%--------------------------------------------------
-\section{Contexto, memória e compactação de informação}
-\label{sec:fund_memoria}
+A arquitetura clássica de um SSD é composta por quatro pilares funcionais:
+\begin{itemize}
+    \item \textbf{Banco de Dados:} estrutura responsável por armazenar registros brutos (ex: peso do gado, preço dos insumos e tabelas bromatológicas).
+    \item \textbf{Banco de Modelos:} contém o "motor de inteligência" e as regras de negócio, incluindo fórmulas de cálculo nutricional, algoritmos de otimização e modelos de previsão econômica.
+    \item \textbf{Interface de Usuário (UX/UI):} a camada de apresentação que interage com o produtor por meio de relatórios, alertas visuais e \textit{dashboards}.
+    \item \textbf{Usuário (Tomador de Decisão):} o agente humano responsável pelo julgamento final do cenário simulado e pela execução prática da dieta no campo.
+\end{itemize}
 
-Outro ponto recorrente na literatura sobre sistemas baseados em LLM é o
-controle do contexto fornecido ao modelo. Embora o aumento da janela de
-contexto permita incluir mais informação, isso não implica melhora da
-resposta. Em muitos casos, o excesso de texto amplia o ruído, aumenta o
-custo computacional e dificulta a identificação dos elementos relevantes
-para a tarefa.
+\subsection{De Dados Brutos à Inteligência Acionável}
 
-Por essa razão, o gerenciamento de contexto passou a ser tratado como um
-problema arquitetural. Estratégias de memória, sumarização e compactação
-de informação se tornaram importantes em sistemas que precisam manter
-histórico, preservar coerência entre etapas e evitar crescimento
-desordenado do \textit{prompt}. Em cenários de atendimento, essa questão
-aparece tanto em interações prolongadas quanto em fluxos onde ferramentas
-diferentes produzem saídas intermediárias que precisam ser reorganizadas
-antes da resposta final.
+Um SSD se diferencia de um Sistema de Informação Gerencial comum pela sua capacidade de abstrair dados e gerar inteligência \cite{laudon2014}. O fluxo computacional inicia-se na coleta de dados brutos, que de forma isolada possuem baixo valor agregado (por exemplo, registrar apenas que "o milho custa R\$ 1,48/kg"). Através do banco de modelos, o sistema realiza o tratamento desses dados, convertendo, por exemplo, o preço bruto do ingrediente em "custo por unidade de energia metabólica". 
 
-Memória, nesse contexto, não é acúmulo bruto de mensagens anteriores.
-Trata-se de decidir o que preservar, o que resumir, o que descartar e o
-que reintroduzir no momento adequado da execução. Esse controle é ainda
-mais importante em arquiteturas baseadas em agentes, onde o sistema pode
-passar por múltiplos ciclos antes de concluir uma tarefa.
+Na etapa de diagnóstico, o algoritmo cruza a exigência nutricional do lote de animais com o aporte oferecido pela dieta atual, detectando gargalos produtivos. Em seguida, o motor de otimização entra na fase de simulação, gerando dezenas de combinações possíveis de volumosos e concentrados que respeitem o limite de ingestão de Matéria Seca. 
 
-%--------------------------------------------------
-\section{Escalabilidade e processamento assíncrono}
-\label{sec:fund_escala}
+A grande virada tecnológica do SSD ocorre na sua etapa de análise econômica: o sistema traduz parâmetros essencialmente biológicos e zootécnicos (como ganho médio diário) de forma direta para indicadores de negócio (como margem de lucro diária por cabeça). O resultado final é a entrega de uma inteligência acionável — recomendações proativas (como "substituir 30\% do milho da ração por sorgo para reduzir o custo total em 7\% sem afetar o ganho de peso"), eliminando incertezas operacionais.
 
-O desempenho de uma solução de IA não depende apenas do modelo
-utilizado, mas também da infraestrutura que sustenta sua execução. Em
-ambientes com múltiplos usuários, tarefas simultâneas e dependência de
-serviços externos, o comportamento do sistema passa a envolver questões
-de concorrência, observabilidade e administração de recursos.
+\subsection{Interface Humano-Computador e Redução de Carga Cognitiva}
 
-Mecanismos de filas e processamento assíncrono são relevantes nesse
-cenário porque permitem separar etapas custosas, distribuir carga de
-trabalho e controlar tarefas que não precisam ser executadas de forma
-síncrona. Em aplicações de atendimento, essa camada influencia
-diretamente a percepção de latência e a estabilidade do sistema,
-sobretudo quando há múltiplas operações em paralelo.
+Um dos maiores desafios no desenvolvimento de \textit{softwares} aplicados ao agronegócio é a usabilidade. O produtor rural ou zootecnista são especialistas nas ciências agrárias, contudo frequentemente deparam-se com um excesso de planilhas complexas dotadas de centenas de fórmulas cruzadas. Na disciplina de Interação Humano-Computador (IHC), sabe-se que a eficácia de um algoritmo por trás do sistema é inútil se a sua interface sobrecarregar cognitivamente o usuário \cite{preece2013}.
 
-Uma arquitetura robusta para IA corporativa, portanto, não se resume à
-escolha do modelo de linguagem ou da estratégia de recuperação. Depende
-também de decisões de infraestrutura capazes de sustentar o fluxo de
-execução em condições reais de uso.
+O papel fundamental da interface de um SSD moderno é "abstrair a complexidade" da matemática estrutural. Enquanto uma planilha tradicional exige que o usuário rastreie o erro em meio a dezenas de colunas de metadados, a aplicação \textit{web} traduz a complexidade da otimização para a linguagem de negócio do produtor ("Quanto vou gastar?" e "Quanto vou lucrar?"). 
+
+O sistema aplica o conceito de \textit{design} orientado por objetivos \cite{cooper2014}, apresentando ao produtor apenas informações que demandam ação imediata — utilizando, por exemplo, hierarquia visual e cores para sinalizar dietas biologicamente inviáveis ou cenários de prejuízo econômico. Dessa forma, a pesada carga cognitiva envolvida na projeção de cenários matemáticos é integralmente transferida para o servidor da aplicação, permitindo que o produtor direcione seu esforço mental apenas para a estratégia produtiva da fazenda.
+
+\subsection{O Papel da Tecnologia frente ao Especialista}
+
+Sob a perspectiva do desenvolvimento de \textit{software} corporativo e acadêmico, é de vital importância desmistificar o alcance do sistema proposto perante os profissionais da zootecnia e medicina veterinária. O SSD desenvolvido sob nenhuma hipótese visa substituir o zootecnista responsável, tampouco possui capacidade de atuar de forma autônoma sem supervisão técnica. 
+
+Pelo contrário, o \textit{software} posiciona-se estritamente como uma ferramenta de trabalho especializada. Seu propósito prático é automatizar cálculos extenuantes, padronizar e arquivar o histórico de formulações zootécnicas e prover subsídios analíticos confiáveis. O sistema atua como uma alavanca tecnológica para agilizar a rotina do zootecnista ou do produtor, empoderando o ser humano a tomar decisões zootécnicas com mais segurança frente a um mercado agropecuário dinâmico e implacável.
+
+\section{Arquitetura Web \textit{Full Stack}}
+\label{sec:fund_fullstack}
+
+No contexto da Engenharia de Software moderna, a construção de um Sistema de Suporte à Decisão (SSD) robusto exige o domínio de múltiplas camadas tecnológicas. Esta seção descreve os princípios arquiteturais que norteiam o desenvolvimento ponta a ponta (\textit{end-to-end}) da aplicação.
+
+\subsection{O Paradigma de Desenvolvimento \textit{Full Stack}}
+
+O desenvolvimento \textit{full stack} refere-se à capacidade de projetar, implementar e integrar todas as camadas de uma aplicação de software, desde a persistência de dados até a interface do usuário final \cite{northwood2018}. No escopo deste trabalho, isso significa transformar uma necessidade zootécnica complexa ("qual a dieta mais econômica para este lote?") em uma solução computacional completa.
+
+A arquitetura divide-se logicamente em três componentes essenciais. O \textit{Front-end} (UX/UI) atua como a camada de apresentação, responsável por coletar dados do usuário (como peso do animal e preço dos insumos) e exibir resultados (lucro estimado, custo diário) de maneira intuitiva, reduzindo a carga cognitiva. O \textit{Back-end}, atuando como o "cérebro" do sistema, encapsula as regras de negócio: é ele que calcula o consumo de matéria seca, cruza as exigências com as tabelas nutricionais e executa os algoritmos de otimização de custo. Por fim, o banco de dados garante a persistência estruturada das entidades (animais, ingredientes, históricos de formulação), assegurando a integridade e disponibilidade da informação.
+
+\subsection{Separação de Responsabilidades (\textit{Separation of Concerns})}
+
+O princípio de Separação de Responsabilidades (\textit{Separation of Concerns}) é uma diretriz fundamental na engenharia de software que prega a divisão de um programa em partes distintas, onde cada qual aborda uma preocupação específica \cite{sommerville2011}. Em oposição a uma arquitetura monolítica — onde regras de interface e cálculos matemáticos coexistem no mesmo escopo —, a segregação estrita entre \textit{Front-end} e \textit{Back-end} traz múltiplos benefícios.
+
+Primeiramente, garante-se a manutenibilidade: uma alteração no limite biológico de proteína bruta modifica apenas o módulo matemático no servidor, sem afetar o código visual do navegador. Garante-se também a reutilização e escalabilidade, visto que um único motor de cálculo no \textit{Back-end} pode servir a múltiplas interfaces simultaneamente (como um portal web ou um aplicativo móvel). Além disso, a segurança do algoritmo de otimização nutricional — considerado o ativo intelectual principal do sistema — é preservada, uma vez que sua execução ocorre em ambiente controlado no servidor, impedindo manipulações ou vazamentos no lado do cliente.
+
+\subsection{Comunicação via API REST}
+
+Para que a interface gráfica interaja com o motor de cálculo, estabelece-se uma ponte de comunicação denominada API (\textit{Application Programming Interface}). Neste projeto, utiliza-se o padrão arquitetural REST (\textit{Representational State Transfer}) introduzido por \citeonline{fielding2000}, que opera sobre o protocolo HTTP.
+
+O fluxo ocorre de maneira assíncrona e orientada a recursos. Quando o produtor aciona o cálculo da dieta, o \textit{Front-end} não realiza computação local; ele encapsula os parâmetros (peso, ingredientes disponíveis) em um objeto JSON (\textit{JavaScript Object Notation}) e dispara uma requisição HTTP (geralmente via método POST) para o \textit{Back-end}. O servidor processa os dados, executa a otimização matemática e retorna um novo objeto JSON contendo apenas os resultados finais (como quantidades em kg, custo e lucro estimado). Essa abordagem \textit{stateless} (sem estado) e baseada em JSON garante uma troca de dados leve, padronizada e agnóstica em relação às linguagens de programação utilizadas nas extremidades.
+
+\subsection{\textit{Stack} Tecnológica do Projeto}
+
+Para materializar a arquitetura teórica supracitada, este trabalho utiliza um conjunto de tecnologias modernas e de alta performance, adequadas à computação em nuvem (\textit{Cloud Computing}):
+
+\begin{itemize}
+    \item \textbf{\textit{Front-end}:} Nuxt.js \cite{nuxtjs2024}, um \textit{framework} robusto e reativo, responsável por orquestrar a interface de usuário e proporcionar uma experiência fluida ao produtor rural.
+    \item \textbf{\textit{Back-end}:} Desenvolvido na linguagem Go (Golang) \cite{golang2024}, escolhida pela sua altíssima performance, forte tipagem e eficiência em concorrência, características ideais para a execução veloz de cálculos iterativos e otimização matemática. O servidor é hospedado sob demanda através do serviço Google Cloud Run.
+    \item \textbf{Banco de Dados:} PostgreSQL \cite{postgresql2024}, um sistema gerenciador de banco de dados relacional (SGBDR) robusto e \textit{open-source}, hospedado na plataforma \textit{serverless} Neon.
+    \item \textbf{Infraestrutura e Armazenamento:} O ecossistema Google Cloud Platform (GCP) \cite{gcp2024} é adotado como base de infraestrutura geral, com imagens e ativos estáticos (\textit{assets}) armazenados de forma escalável no Google Cloud Storage.
+    \item \textbf{Monitoramento (\textit{Observability}):} Sentry \cite{sentry2024}, uma plataforma profissional de rastreamento de erros e monitoramento de \textit{logs} operacionais na nuvem, garantindo a rápida identificação de falhas e manutenção da estabilidade do sistema.
+\end{itemize} 
 
 %==================================================
 % Fim da Fundamentação Teórica
