@@ -1,0 +1,6 @@
+ \vspace{\onelineskip}
+ This work analyzes the architectural evolution of a Generative Artificial Intelligence solution used for technical support in a software company focused on enterprise management. The initial version relied on a sequential Retrieval-Augmented Generation (RAG) approach. While it worked for simple queries, the architecture showed problems under continued use: high latency, retrieval of passages poorly matched to the user's intent, and difficulty handling ambiguous questions. In response, a second architecture was developed, based on agents with a tool loop. In this approach, the AI can make decisions throughout execution, such as refining searches, invoking auxiliary tools, or requesting clarification before answering. The implementation used LangGraph, LangChain, Milvus, OpenAI Embeddings, NestJS, and BullMQ. The study is conducted as a case of applied software engineering, using simulated data based on representative domain scenarios, and discusses the practical effects of transitioning between the two architectures in a support context with varying levels of query complexity.
+
+ \vspace{\onelineskip}
+ 
+ \noindent \textbf{Keywords}: Generative Artificial Intelligence. RAG. Intelligent Agents. LangGraph. LangChain. Software Engineering.

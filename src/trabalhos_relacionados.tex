@@ -1,0 +1,127 @@
+%==================================================
+% CAPÍTULO 3 – TRABALHOS RELACIONADOS
+%==================================================
+\chapter[Trabalhos Relacionados]{Trabalhos Relacionados}
+\label{chap:trabalhos_relacionados}
+
+Este capítulo apresenta trabalhos que abordam problemas relacionados ao
+investigado neste estudo. São discutidas contribuições sobre o uso de RAG
+em ambientes corporativos, suas limitações em cenários de produção, a
+emergência de arquiteturas baseadas em agentes e comparações entre essas
+abordagens.
+
+%--------------------------------------------------
+\section{RAG em ambientes corporativos}
+\label{sec:trel_rag_enterprise}
+
+Packowski et al. (2024) \cite{packowski2024enterprise} relatam a experiência prática de uma equipe na
+construção e manutenção de soluções RAG em escala corporativa, voltadas
+a responder perguntas de usuários com base em documentação de produto.
+Os autores observam que a experiência em produção nem sempre corresponde
+aos padrões mais comuns na literatura sobre RAG. Entre os achados, destaca-se
+que mudanças na forma como o conteúdo da base de conhecimento é
+estruturado podem ter impacto maior na qualidade das respostas do que
+ajustes no modelo de linguagem ou na estratégia de busca. Os autores
+também apontam que técnicas tradicionais de avaliação por
+\textit{benchmarks} não se mostraram úteis para avaliar respostas a
+perguntas reais de usuários, sendo necessária uma abordagem com
+supervisão humana.
+
+Esse relato é relevante para o presente trabalho porque descreve um
+cenário semelhante: uma solução RAG aplicada a suporte técnico de
+software, com desafios de qualidade de recuperação e avaliação em
+ambiente real.
+
+Bruckhaus (2024) \cite{bruckhaus2024rag} discute as dificuldades de implementar RAG em
+ambientes corporativos, argumentando que os requisitos de segurança,
+precisão, escalabilidade e integração tornam insuficientes as
+implementações convencionais. O autor propõe um \textit{framework} de
+avaliação que inclui testes quantitativos, análise qualitativa e estudos
+de caso setoriais, e defende que arquiteturas RAG para uso corporativo
+precisam ser projetadas com esses requisitos desde o início.
+
+Esse trabalho reforça a percepção de que o RAG, embora funcional em
+cenários controlados, enfrenta limitações quando aplicado em contextos
+organizacionais com exigências de produção.
+
+%--------------------------------------------------
+\section{Arquiteturas baseadas em agentes aplicadas a RAG}
+\label{sec:trel_agentic_rag}
+
+Singh et al. (2025) \cite{singh2025agentic} apresentam um levantamento abrangente sobre o
+conceito de \textit{Agentic RAG}, definido como a incorporação de
+agentes autônomos ao \textit{pipeline} RAG. Os autores argumentam que
+sistemas RAG tradicionais são limitados por fluxos estáticos e carecem
+da adaptabilidade necessária para raciocínio em múltiplas etapas e
+gerenciamento de tarefas complexas. A integração de agentes permite que
+o sistema gerencie estratégias de recuperação de forma dinâmica, refine
+iterativamente a compreensão do contexto e adapte o fluxo de execução
+conforme a demanda.
+
+O levantamento propõe uma taxonomia de arquiteturas \textit{Agentic RAG}
+baseada em cardinalidade de agentes, estrutura de controle, autonomia e
+representação de conhecimento. São discutidas aplicações em saúde,
+finanças, educação e processamento de documentos corporativos. Esse
+trabalho é relevante para o presente estudo porque fornece o referencial
+conceitual para a transição de uma arquitetura RAG sequencial para uma
+baseada em agentes, que é o objeto central desta monografia.
+
+%--------------------------------------------------
+\section{Comparações entre RAG tradicional e RAG baseado em agentes}
+\label{sec:trel_comparacao}
+
+Ferrazzi et al. (2026) \cite{ferrazzi2026agentic} conduzem uma avaliação experimental comparando
+abordagens RAG aprimoradas (\textit{Enhanced RAG}), que introduzem
+módulos dedicados para corrigir deficiências do fluxo, com abordagens
+baseadas em agentes (\textit{Agentic RAG}), em que o modelo de linguagem
+orquestra o processo de forma autônoma. Os autores avaliam ambos os
+paradigmas em múltiplos cenários e dimensões, incluindo custo e
+desempenho.
+
+Os resultados indicam que a escolha entre as abordagens depende do
+contexto de aplicação, e que o RAG baseado em agentes apresenta
+vantagens em cenários que exigem adaptação dinâmica, mas com custos
+computacionais mais elevados. Esse trabalho é diretamente relevante para
+o presente estudo, pois valida a abordagem de comparação entre
+arquiteturas adotada nesta monografia e oferece referência metodológica
+para a avaliação de \textit{trade-offs} entre as duas abordagens.
+
+%--------------------------------------------------
+\section{Infraestrutura de busca vetorial}
+\label{sec:trel_milvus}
+
+Wang et al. (2021) \cite{wang2021milvus} apresentam o Milvus, um sistema de gerenciamento de
+dados vetoriais projetado para lidar com busca de similaridade em larga
+escala. O sistema foi desenvolvido para suportar operações de busca
+aproximada de vizinhos mais próximos (\textit{Approximate Nearest
+Neighbor Search}) com baixa latência, mesmo em bases com milhões de
+vetores. O Milvus oferece suporte a múltiplos índices vetoriais e
+estratégias de particionamento, o que o torna adequado para aplicações
+que combinam busca semântica com filtragem por metadados.
+
+No contexto deste trabalho, o Milvus foi utilizado como banco vetorial
+nas duas arquiteturas avaliadas, sendo um componente central tanto na
+recuperação de documentos do RAG sequencial quanto nas ferramentas de
+busca disponíveis ao agente.
+
+%--------------------------------------------------
+\section{Síntese dos trabalhos relacionados}
+\label{sec:trel_sintese}
+
+Os trabalhos apresentados neste capítulo cobrem diferentes aspectos do
+problema investigado. Packowski et al. (2024) \cite{packowski2024enterprise} e Bruckhaus (2024) \cite{bruckhaus2024rag}
+evidenciam as dificuldades práticas do RAG em ambientes corporativos.
+Singh et al. (2025) \cite{singh2025agentic} fornecem o referencial conceitual para arquiteturas
+baseadas em agentes aplicadas a RAG. Ferrazzi et al. (2026) \cite{ferrazzi2026agentic} oferecem uma
+comparação experimental entre as abordagens. Wang et al. (2021) \cite{wang2021milvus}
+descrevem a infraestrutura de busca vetorial utilizada neste estudo.
+
+O presente trabalho se diferencia por relatar a evolução de uma
+arquitetura em um caso concreto de atendimento técnico, descrevendo não
+apenas a comparação entre as abordagens, mas o processo de diagnóstico,
+tentativas de refinamento e migração que levou à adoção de agentes em
+ambiente de produção.
+
+%==================================================
+% Fim dos Trabalhos Relacionados
+%==================================================

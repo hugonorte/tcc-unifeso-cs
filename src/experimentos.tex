@@ -1,0 +1,334 @@
+%==================================================
+% CAPÍTULO 5 – EXPERIMENTOS E RESULTADOS
+%==================================================
+\chapter[Experimentos e Resultados]{Experimentos e Resultados}
+\label{chap:experimentos}
+
+Este capítulo descreve os experimentos conduzidos para avaliar a
+evolução arquitetural apresentada no capítulo anterior. São apresentados
+o desenho da avaliação, os cenários utilizados, os critérios de
+comparação e os resultados observados.
+
+%--------------------------------------------------
+\section{Desenho da avaliação}
+\label{sec:exp_desenho}
+
+A avaliação foi conduzida como uma prova de conceito interna, realizada
+em setembro de 2025, com o objetivo de comparar o comportamento das duas
+arquiteturas diante de consultas representativas do domínio de
+atendimento técnico.
+
+A comparação envolveu a arquitetura RAG sequencial, em operação desde o
+início do projeto, e a arquitetura baseada em agentes com \textit{loop}
+de ferramentas, desenvolvida entre junho e agosto de 2025. Ambas as
+arquiteturas foram submetidas ao mesmo conjunto de consultas, e os
+resultados foram avaliados com base em critérios definidos previamente.
+
+Por restrições de confidencialidade, os dados utilizados nos
+experimentos não correspondem a registros reais de atendimento. A
+empresa não autorizou a divulgação de conversas, documentos internos ou
+métricas operacionais. Diante dessa restrição, os cenários de avaliação
+foram construídos pela equipe de desenvolvimento da solução, composta
+por quatro pessoas, incluindo o autor deste trabalho. A construção
+seguiu um processo estruturado: cada membro da equipe elaborou cenários
+a partir de padrões de consulta observados durante a operação cotidiana
+do sistema, com base na experiência acumulada no atendimento a clientes
+e analistas internos. Os cenários foram revisados coletivamente para
+verificar se representavam situações recorrentes no domínio. Essa
+abordagem foi adotada com aprovação do orientador.
+
+Reconhece-se que a construção dos cenários pela própria equipe de
+desenvolvimento introduz um viés de seleção, uma vez que os autores dos
+cenários são também os responsáveis pela solução avaliada. Essa
+limitação é discutida na Seção~\ref{sec:exp_discussao}.
+
+%--------------------------------------------------
+\section{Cenários de consulta}
+\label{sec:exp_cenarios}
+
+Os cenários simulados foram organizados em quatro categorias, cada uma
+representando um padrão de consulta recorrente no contexto de
+atendimento técnico a sistemas de gestão empresarial. A
+Tabela~\ref{tab:cenarios} apresenta as categorias com exemplos
+representativos.
+
+\begin{table}[H]
+\centering
+\caption{Categorias de cenários de consulta simulados.}
+\label{tab:cenarios}
+\begin{tabular}{p{3cm}p{4.5cm}p{5cm}}
+\hline
+\textbf{Categoria} & \textbf{Descrição} & \textbf{Exemplo} \\
+\hline
+Direta & Pergunta objetiva com vocabulário técnico preciso &
+  ``Como configurar o regime tributário no módulo fiscal?'' \\
+\hline
+Ambígua & Termos genéricos que se aplicam a mais de um módulo &
+  ``O relatório não está batendo'' \\
+\hline
+Multi-fonte & Informação distribuída em mais de um documento &
+  ``Procedimento que envolve configuração em dois módulos'' \\
+\hline
+Incompleta & Omissão de informações necessárias &
+  ``Como faço pra emitir?'' \\
+\hline
+\end{tabular}
+\end{table}
+
+Para cada categoria, foram elaborados cinco cenários, totalizando vinte
+cenários de avaliação. Cada cenário era composto por: (a) a consulta do
+usuário, redigida em linguagem informal compatível com o perfil dos
+usuários reais; (b) o contexto esperado, isto é, os trechos da base de
+conhecimento que deveriam ser recuperados para responder adequadamente;
+e (c) uma resposta de referência, elaborada pela equipe como gabarito
+para avaliação da assertividade. As respostas de referência foram
+definidas por consenso entre os membros da equipe, com base no
+conhecimento técnico do domínio.
+
+%--------------------------------------------------
+\section{Critérios de comparação}
+\label{sec:exp_criterios}
+
+A comparação entre as arquiteturas foi conduzida com base nos seguintes
+critérios:
+
+\begin{itemize}
+    \item \textbf{Tempo de resposta}: intervalo entre o envio da consulta
+    e a entrega da resposta final ao usuário;
+
+    \item \textbf{Relevância do contexto recuperado}: grau de adequação
+    dos trechos retornados pela busca vetorial em relação à intenção da
+    consulta;
+
+    \item \textbf{Assertividade da resposta}: correspondência entre a
+    resposta gerada e a resposta de referência definida para o cenário;
+
+    \item \textbf{Capacidade de interação}: comportamento do sistema
+    diante de consultas ambíguas ou incompletas, avaliando se houve
+    solicitação de esclarecimento ou tentativa de resposta sem
+    informação suficiente;
+
+    \item \textbf{Necessidade de intervenção manual}: ocorrência de
+    situações em que o analista precisou complementar, corrigir ou
+    descartar a resposta gerada.
+\end{itemize}
+
+%--------------------------------------------------
+\section{Resultados observados}
+\label{sec:exp_resultados}
+
+Os vinte cenários foram submetidos a ambas as arquiteturas. A avaliação
+foi conduzida pela equipe de desenvolvimento, que analisou as respostas
+geradas por cada arquitetura e registrou observações sobre tempo de
+resposta, relevância do contexto recuperado, assertividade, capacidade
+de interação e necessidade de intervenção manual. Por se tratar de uma
+avaliação qualitativa baseada na observação da equipe, os resultados são
+apresentados de forma descritiva, sem métricas quantitativas formais.
+
+A Tabela~\ref{tab:comparacao} sintetiza as diferenças observadas entre
+as duas arquiteturas.
+
+\begin{table}[H]
+\centering
+\caption{Comparação entre as arquiteturas v1 (RAG sequencial) e v2 (agentes).}
+\label{tab:comparacao}
+\begin{tabular}{p{3.5cm}p{4.5cm}p{4.5cm}}
+\hline
+\textbf{Critério} & \textbf{v1 — RAG Sequencial} & \textbf{v2 — Agentes} \\
+\hline
+Tempo de resposta &
+  Frequentemente acima de dez segundos &
+  Percepção de resposta mais rápida pela equipe \\
+\hline
+Relevância do contexto &
+  Busca única; contexto ruidoso em consultas ambíguas &
+  Refinamento iterativo; nova busca quando contexto é insuficiente \\
+\hline
+Assertividade &
+  Respostas imprecisas em consultas ambíguas e incompletas &
+  Melhora observada em todas as categorias \\
+\hline
+Capacidade de interação &
+  Não solicita esclarecimentos &
+  Solicita esclarecimentos em consultas ambíguas e incompletas \\
+\hline
+Intervenção manual &
+  Frequente necessidade de complementação pelo analista &
+  Redução observada pela equipe \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Tempo de resposta}
+
+A equipe observou redução perceptível no tempo de resposta após a
+migração para a arquitetura baseada em agentes. Na arquitetura
+sequencial, o tempo de resposta ultrapassava dez segundos com
+frequência, sobretudo em consultas que exigiam recuperação de múltiplos
+documentos. Na arquitetura baseada em agentes, a percepção da equipe foi
+de respostas consideravelmente mais rápidas.
+
+Essa diferença decorre de três fatores. Primeiro, a atualização do
+modelo de linguagem: a migração da família GPT-4 para a família GPT-5
+trouxe redução de latência na geração, reflexo do avanço entre gerações
+de modelos. Segundo, a arquitetura sequencial executava o fluxo completo
+de recuperação e geração para toda consulta, mesmo quando o
+\textit{cache} semântico já dispunha de uma resposta adequada ou quando
+a consulta não exigia recuperação documental (por exemplo, interações
+conversacionais como ``obrigado'' ou ``ok''). Na arquitetura baseada em
+agentes, o modelo avalia a consulta antes de acionar qualquer
+ferramenta, e pode responder diretamente quando a busca vetorial não é
+necessária. Terceiro, a execução paralela do \textit{guardrail} e do
+agente evita que a validação de segurança adicione tempo ao caminho
+principal.
+
+\subsection{Assertividade e relevância do contexto}
+
+Em consultas diretas, com vocabulário técnico preciso, ambas as
+arquiteturas produziram respostas consideradas adequadas pela equipe. A
+diferença se manifestou nas demais categorias. Em consultas ambíguas e
+incompletas, a arquitetura sequencial gerava respostas com base no
+contexto disponível, mesmo quando insuficiente ou pouco relacionado à
+intenção do usuário. A equipe observou que nesses casos a resposta
+frequentemente abordava o tema de forma genérica ou incluía informações
+de módulos ou produtos diferentes do esperado.
+
+Na arquitetura baseada em agentes, a equipe observou que o sistema
+passou a solicitar esclarecimentos antes de responder quando a consulta
+era ambígua ou incompleta, e a refinar a busca vetorial quando o
+primeiro resultado era insatisfatório. Esse comportamento resultou em
+respostas mais alinhadas com a intenção do usuário nas categorias onde a
+v1 apresentava maior dificuldade.
+
+A Figura~\ref{fig:fluxo_comparacao} ilustra a diferença de
+comportamento entre as arquiteturas diante de uma consulta ambígua.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.8cm, auto,
+  mystep/.style={rectangle, draw, fill=blue!10, text width=5cm,
+    text centered, rounded corners, minimum height=0.7cm, font=\footnotesize},
+  bad/.style={rectangle, draw, fill=red!15, text width=5cm,
+    text centered, rounded corners, minimum height=0.7cm, font=\footnotesize},
+  good/.style={rectangle, draw, fill=green!15, text width=5cm,
+    text centered, rounded corners, minimum height=0.7cm, font=\footnotesize},
+  myline/.style={draw, -{Latex}, thick},
+  mylabel/.style={font=\small\bfseries}]
+
+  % v1
+  \node [mylabel] (t1) {v1 — RAG Sequencial};
+  \node [mystep, below=0.3cm of t1] (q1) {Consulta ambígua do usuário};
+  \node [mystep, below of=q1] (e1) {Gerar embedding};
+  \node [mystep, below of=e1] (b1) {Busca vetorial (única)};
+  \node [bad, below of=b1] (c1) {Contexto ruidoso};
+  \node [bad, below of=c1] (r1) {Resposta imprecisa};
+
+  \path [myline] (q1) -- (e1);
+  \path [myline] (e1) -- (b1);
+  \path [myline] (b1) -- (c1);
+  \path [myline] (c1) -- (r1);
+
+  % v2
+  \node [mylabel, right=3cm of t1] (t2) {v2 — Agentes};
+  \node [mystep, below=0.3cm of t2] (q2) {Consulta ambígua do usuário};
+  \node [mystep, below of=q2] (a2) {Agente avalia consulta};
+  \node [mystep, below of=a2] (p2) {Pede esclarecimento};
+  \node [mystep, below of=p2] (u2) {Usuário complementa};
+  \node [mystep, below of=u2] (b2) {Busca vetorial refinada};
+  \node [good, below of=b2] (r2) {Resposta precisa};
+
+  \path [myline] (q2) -- (a2);
+  \path [myline] (a2) -- (p2);
+  \path [myline] (p2) -- (u2);
+  \path [myline] (u2) -- (b2);
+  \path [myline] (b2) -- (r2);
+\end{tikzpicture}
+\caption{Comparação do fluxo de execução para uma consulta ambígua.}
+\label{fig:fluxo_comparacao}
+\end{figure}
+
+\subsection{Redução de intervenção manual}
+
+Com a arquitetura baseada em agentes em operação, a equipe observou
+redução na necessidade de escalada de dúvidas para supervisores. O
+sistema passou a resolver de forma autônoma casos que antes exigiam
+complementação ou correção por parte do analista. A introdução da
+sumarização automática de atendimentos também reduziu o trabalho manual
+de registro.
+
+%--------------------------------------------------
+\section{Discussão dos resultados}
+\label{sec:exp_discussao}
+
+Os resultados observados são consistentes com o que a literatura
+apresenta sobre as limitações de arquiteturas RAG sequenciais e os
+ganhos proporcionados por abordagens baseadas em agentes.
+
+A redução de latência está associada não apenas à otimização
+infraestrutural, mas à capacidade do agente de avaliar a necessidade de
+cada etapa antes de executá-la. Em vez de percorrer o fluxo completo
+para toda consulta, o sistema passou a adaptar o caminho de execução ao
+problema apresentado. Cabe observar que parte da redução decorre da
+mudança de geração do modelo de linguagem (GPT-4 para GPT-5), o que
+impede atribuir o ganho exclusivamente à mudança arquitetural.
+
+A melhora na assertividade reflete dois mecanismos complementares. Em
+consultas diretas, onde a v1 já apresentava desempenho razoável, o ganho
+foi modesto. A diferença se concentra nas categorias ambígua e
+incompleta, onde a capacidade do agente de solicitar esclarecimentos e
+refinar a busca antes de responder teve impacto direto na qualidade da
+resposta, segundo a percepção da equipe.
+
+A capacidade de interação com o usuário representa uma mudança
+qualitativa no comportamento do sistema. Em vez de operar como um
+gerador de respostas unidirecional, a solução passou a funcionar como um
+interlocutor capaz de reconhecer lacunas na informação disponível e agir
+para preenchê-las antes de responder.
+
+\subsection{Limitações e ameaças à validade}
+
+Os resultados deste estudo devem ser interpretados considerando as
+seguintes limitações:
+
+\begin{enumerate}[label=\alph*)]
+    \item \textbf{Dados simulados}: os cenários não correspondem a
+    registros reais de atendimento. Embora construídos a partir de
+    padrões observados na operação, não é possível garantir que cubram
+    a totalidade das situações encontradas em produção;
+
+    \item \textbf{Amostra reduzida}: vinte cenários distribuídos em
+    quatro categorias representam uma amostra limitada. Resultados com
+    amostras maiores poderiam revelar padrões diferentes, especialmente
+    em categorias sub-representadas;
+
+    \item \textbf{Viés de construção}: os cenários foram elaborados pela
+    mesma equipe responsável pelo desenvolvimento da solução, o que
+    introduz risco de viés de confirmação na seleção dos casos e na
+    definição das respostas de referência;
+
+    \item \textbf{Avaliação qualitativa}: a comparação entre as
+    arquiteturas foi baseada na observação da equipe de desenvolvimento,
+    sem métricas quantitativas formais ou avaliação automatizada. Essa
+    abordagem limita a reprodutibilidade e a objetividade dos
+    resultados;
+
+    \item \textbf{Variáveis confundidas}: a transição entre as
+    arquiteturas envolveu simultaneamente mudança de modelo de linguagem
+    (GPT-4 para GPT-5), mudança de modelo de \textit{embedding}
+    (\texttt{text-embedding-3-large} para \texttt{text-embedding-3-small})
+    e mudança arquitetural. Não é possível isolar a contribuição de cada
+    fator individualmente;
+
+    \item \textbf{Ausência de avaliação com usuários finais}: a prova de
+    conceito foi conduzida internamente pela equipe de desenvolvimento,
+    sem participação de analistas ou clientes que utilizam a solução em
+    produção.
+\end{enumerate}
+
+Essas limitações restringem a generalização dos resultados, embora os
+padrões observados sejam consistentes com o comportamento reportado pela
+equipe durante a operação da solução em ambiente de produção.
+
+%==================================================
+% Fim dos Experimentos e Resultados
+%==================================================

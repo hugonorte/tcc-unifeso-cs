@@ -1,0 +1,328 @@
+%==================================================
+% CAPÍTULO 4 – DESENVOLVIMENTO
+%==================================================
+\chapter[Desenvolvimento]{Desenvolvimento}
+\label{chap:desenvolvimento}
+
+Este capítulo descreve o processo de desenvolvimento da solução
+investigada neste trabalho. São apresentados o cenário inicial, os
+problemas identificados na arquitetura original, as tentativas de
+refinamento e a mudança de paradigma que levou à arquitetura baseada em
+agentes. Por fim, são descritas as decisões de engenharia adotadas para
+sustentar a solução em ambiente de produção.
+
+%--------------------------------------------------
+\section{Cenário inicial e diagnóstico}
+\label{sec:dev_cenario}
+
+O desenvolvimento teve início em outubro de 2024, no contexto de uma
+empresa de software do segmento de gestão empresarial. A empresa
+mantinha uma solução de Inteligência Artificial Generativa voltada ao
+atendimento técnico, utilizada tanto por analistas internos quanto por
+clientes. O autor deste trabalho integrava a equipe de desenvolvimento
+responsável pela manutenção e evolução dessa solução.
+
+A arquitetura em operação naquele momento seguia o modelo RAG sequencial
+clássico. O fluxo de execução era linear: a pergunta do usuário era
+recebida, convertida em \textit{embedding} pelo modelo
+\texttt{text-embedding-3-large} da OpenAI, utilizada para recuperar
+trechos da base de conhecimento por meio de busca vetorial no Milvus, e
+o contexto recuperado era inserido no \textit{prompt} enviado a um
+modelo da família GPT-4 (inicialmente \texttt{gpt-4o-mini}), que gerava
+a resposta final.
+
+A base de conhecimento era composta por documentação extraída do portal de ajuda ao cliente da própria empresa. Os documentos eram pré-processados por um
+\textit{pipeline} de ingestão que convertia o \textit{HTML} extraído em texto limpo,
+segmentava o conteúdo em \textit{chunks} de 1600 caracteres com
+sobreposição (\textit{overlap}) de 200 caracteres, utilizando o
+\texttt{RecursiveCharacterTextSplitter} do \textit{LangChain}. Cada
+\textit{chunk} era precedido pelo título da página de origem e filtrado
+para descartar fragmentos com menos de 50 caracteres. Os vetores
+resultantes eram indexados no serviço de banco de dados vetorial com metadados de produto e
+\textit{tags} do espaço onde o artigo estava alocado.
+
+Três problemas foram identificados durante o uso contínuo dessa
+arquitetura:
+
+\begin{enumerate}[label=\alph*)]
+    \item \textbf{Latência elevada}: o tempo de resposta ultrapassava dez
+    segundos com frequência, o que interrompia o fluxo de trabalho dos
+    analistas e comprometia a experiência no canal de atendimento;
+
+    \item \textbf{Ruído no contexto recuperado}: a busca vetorial
+    retornava trechos da base de conhecimento da empresa que não
+    correspondiam à intenção da consulta. Documentos de produtos ou
+    módulos diferentes do sistema de gestão eram incluídos no contexto,
+    prejudicando o raciocínio do modelo gerador;
+
+    \item \textbf{Ausência de interação}: quando a consulta era ambígua
+    ou incompleta, o sistema tentava gerar uma resposta mesmo sem
+    informação suficiente, em vez de solicitar esclarecimentos ao
+    usuário. Isso resultava em respostas imprecisas ou tecnicamente
+    incorretas.
+\end{enumerate}
+
+Esses problemas não eram isolados. Em conjunto, eles reduziam a
+confiança dos analistas na ferramenta e aumentavam a necessidade de
+intervenção manual para complementar ou corrigir as respostas geradas.
+
+Cabe registrar que a arquitetura já contava com um mecanismo de
+\textit{cache} semântico: antes de acionar a busca vetorial, o sistema
+verificava se uma consulta semanticamente similar já havia sido
+respondida, utilizando um limiar de similaridade de 0,95. Quando o
+\textit{cache} acertava, a resposta era devolvida sem passar pelo modelo
+gerador. Esse mecanismo reduzia a latência em consultas recorrentes, mas
+não resolvia os problemas estruturais da arquitetura, pois dependia de
+que a mesma pergunta já tivesse sido feita anteriormente.
+
+%--------------------------------------------------
+\section{Arquitetura v1: RAG sequencial}
+\label{sec:dev_v1}
+
+A arquitetura inicial foi implementada como um grafo de estados no
+\textit{LangGraph} \cite{langchain2024langgraph}, com fluxo linear. A
+Figura~\ref{fig:grafo_v1} ilustra o fluxo de execução.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.8cm, auto,
+  block/.style={rectangle, draw, fill=blue!15, text width=3cm,
+    text centered, rounded corners, minimum height=1cm, font=\small},
+  myline/.style={draw, -{Latex}, thick}]
+
+  \node [block] (inicio) {Início};
+  \node [block, below left=1.5cm and 0.5cm of inicio] (mod) {Moderação};
+  \node [block, below of=inicio] (cache) {Cache};
+  \node [block, below right=1.5cm and 0.5cm of inicio] (busca) {Busca Vetorial};
+  \node [block, below of=busca] (gerar) {Gerar Resposta};
+  \node [block, below=3.5cm of inicio] (fim) {Fim};
+
+  \path [myline] (inicio) -- (mod);
+  \path [myline] (inicio) -- (cache);
+  \path [myline] (inicio) -- (busca);
+  \path [myline] (mod) -- (fim);
+  \path [myline] (cache) -- (fim);
+  \path [myline] (busca) -- (gerar);
+  \path [myline] (gerar) -- (fim);
+\end{tikzpicture}
+\caption{Grafo de execução da arquitetura v1 (RAG sequencial).}
+\label{fig:grafo_v1}
+\end{figure}
+
+O Código~\ref{lst:grafo_v1} apresenta a construção desse grafo no
+\textit{LangGraph}. Após o nó de início, três \textit{branches} são disparados em
+paralelo (moderação, cache e recuperação), mas o fluxo de recuperação e
+geração é estritamente linear.
+
+\begin{center}
+\refstepcounter{lstlisting}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Código \thelstlisting.} Construção do grafo sequencial (v1).\\
+\textit{Placeholder: inserir depois a implementação do grafo v1 em LangGraph.}
+}}
+\label{lst:grafo_v1}
+\end{center}
+
+A limitação central dessa arquitetura fica evidente no nó de geração de
+resposta, apresentado no Código~\ref{lst:gerar_v1}. O contexto é
+montado uma única vez, concatenando os documentos recuperados, e enviado
+ao modelo de linguagem sem possibilidade de reavaliação.
+
+\begin{center}
+\refstepcounter{lstlisting}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Código \thelstlisting.} Nó de geração de resposta na v1.\\
+\textit{Placeholder: inserir depois a implementação do nó de geração da arquitetura v1.}
+}}
+\label{lst:gerar_v1}
+\end{center}
+
+%--------------------------------------------------
+\section{Tentativas de refinamento da arquitetura sequencial}
+\label{sec:dev_refinamento}
+
+Entre outubro de 2024 e maio de 2025, foram realizadas tentativas de
+melhorar o desempenho da arquitetura existente sem alterar sua estrutura
+fundamental.
+
+A primeira ação foi a implementação de um nó de classificação de
+intenção no fluxo de execução. Esse nó avaliava a entrada do usuário
+antes de acionar a busca vetorial, identificando se a mensagem
+representava uma consulta técnica ou apenas uma interação
+conversacional. O objetivo era evitar buscas desnecessárias e reduzir o
+tempo de resposta em casos triviais.
+
+A segunda ação envolveu experimentos com pré-filtragem por metadados no
+banco vetorial Milvus. Filtros baseados em identificadores de produto
+foram aplicados antes da busca semântica, de modo a restringir o escopo
+dos documentos recuperados ao módulo ou sistema relevante para a
+consulta.
+
+Essas melhorias produziram ganhos pontuais, mas não resolveram o
+problema estrutural. A arquitetura continuava limitada pela execução
+sequencial: se a primeira busca retornasse contexto inadequado, não
+havia mecanismo para reavaliar a estratégia, refinar a consulta ou
+tentar uma abordagem diferente.
+
+%--------------------------------------------------
+\section{Arquitetura v2: agentes com \textit{loop} de ferramentas}
+\label{sec:dev_agentes}
+
+Diante das limitações persistentes, entre junho e agosto de 2025 foi
+conduzida a migração para uma arquitetura baseada em agentes com
+\textit{loop} de ferramentas. Nessa etapa, o modelo de linguagem foi
+atualizado para a família GPT-5 (\texttt{gpt-5}), que apresentava
+latência inferior e capacidade de raciocínio aprimorada em relação à
+geração anterior. O modelo de \textit{embedding} foi mantido como
+\texttt{text-embedding-3-small} da OpenAI, adotado após testes internos
+que indicaram desempenho de recuperação equivalente ao modelo
+\texttt{large} com custo computacional menor.
+
+A Figura~\ref{fig:grafo_v2} ilustra o novo fluxo de execução.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm, auto,
+  block/.style={rectangle, draw, fill=blue!15, text width=3cm,
+    text centered, rounded corners, minimum height=1cm, font=\small},
+  decision/.style={diamond, draw, fill=yellow!20, text width=1.8cm,
+    text centered, minimum height=1cm, font=\small, aspect=2},
+  myline/.style={draw, -{Latex}, thick}]
+
+  \node [block] (guard) {Guardrail};
+  \node [block, right=2cm of guard] (agente) {Agente};
+  \node [block, below=1.5cm of agente] (merge) {Merge};
+  \node [decision, below=1.5cm of merge] (decide) {tool calls?};
+  \node [block, left=2cm of decide] (tools) {Ferramentas};
+  \node [block, below=1.5cm of decide] (fim) {Resposta Final};
+
+  \path [myline] (guard) -- (merge);
+  \path [myline] (agente) -- (merge);
+  \path [myline] (merge) -- (decide);
+  \path [myline] (decide) -- node[above] {sim} (tools);
+  \path [myline] (decide) -- node[right] {não} (fim);
+  \path [myline] (tools) |- ([yshift=0.5cm]agente.west) -- (agente);
+
+  \node [above=0.3cm of guard, font=\small\itshape] {paralelo};
+  \node [above=0.3cm of agente, font=\small\itshape] {paralelo};
+\end{tikzpicture}
+\caption{Grafo de execução da arquitetura v2 (agentes com \textit{tool loop}).}
+\label{fig:grafo_v2}
+\end{figure}
+
+A diferença fundamental está no ciclo entre os nós \textit{agente},
+\textit{ferramentas} e \textit{merge}. Após executar uma ferramenta, o
+fluxo retorna ao nó de raciocínio, onde o agente decide se precisa de
+mais informação ou se já pode responder.
+
+O nó \textit{guardrail} executa em paralelo com o nó \textit{agente}
+desde o início do fluxo. Esse componente utiliza o serviço AWS Bedrock
+Guardrails para validar a entrada do usuário contra políticas de
+segurança e conteúdo. Ambos os nós convergem no nó \textit{merge}, que
+combina os resultados: se o \textit{guardrail} bloqueia a mensagem, a
+resposta é interrompida independentemente do que o agente tenha
+produzido; caso contrário, a resposta do agente segue o fluxo normal.
+Essa execução em paralelo evita que a validação de segurança adicione
+latência ao caminho principal de geração.
+
+O Código~\ref{lst:grafo_v2}
+apresenta a construção desse grafo.
+
+\begin{center}
+\refstepcounter{lstlisting}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Código \thelstlisting.} Construção do grafo com \textit{tool loop} (v2).\\
+\textit{Placeholder: inserir depois a implementação do grafo v2 com ciclo de ferramentas.}
+}}
+\label{lst:grafo_v2}
+\end{center}
+
+O roteamento pós-merge, apresentado no Código~\ref{lst:rotear_v2}, é o
+mecanismo que cria o \textit{loop}. Se a resposta do agente contém
+chamadas de ferramentas (\texttt{tool\_calls}), o fluxo segue para o nó
+de ferramentas; caso contrário, encerra com a resposta final.
+
+\begin{center}
+\refstepcounter{lstlisting}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Código \thelstlisting.} Roteamento pós-merge: decisão de \textit{loop} ou resposta.\\
+\textit{Placeholder: inserir depois a lógica de roteamento após o merge.}
+}}
+\label{lst:rotear_v2}
+\end{center}
+
+Nessa etapa também foi implementada a integração com o \textit{Model
+Context Protocol} (MCP), um protocolo aberto proposto pela Anthropic
+para padronizar a comunicação entre aplicações de IA e fontes externas
+de dados e ferramentas \cite{anthropic2024mcp}. Na arquitetura adotada,
+as ferramentas disponíveis ao agente são carregadas dinamicamente de
+servidores MCP e convertidas em ferramentas LangChain, conforme
+apresentado no Código~\ref{lst:mcp}. Essa abordagem permite que novas
+ferramentas sejam adicionadas ao sistema sem alteração no código do
+agente: basta configurar um novo servidor MCP para que suas ferramentas
+fiquem automaticamente disponíveis.
+
+\begin{center}
+\refstepcounter{lstlisting}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Código \thelstlisting.} Carregamento de ferramentas via MCP.\\
+\textit{Placeholder: inserir depois o carregamento dinâmico de ferramentas MCP.}
+}}
+\label{lst:mcp}
+\end{center}
+
+%--------------------------------------------------
+\section{Sustentação e engenharia de produção}
+\label{sec:dev_sustentacao}
+
+A partir de outubro de 2025, com a nova arquitetura em operação, o foco
+passou para a sustentação da solução em ambiente de produção.
+
+\subsection{Busca híbrida no Milvus}
+
+A busca vetorial foi aprimorada com a adoção de busca híbrida,
+combinando similaridade vetorial (\textit{dense}) com BM25
+(\textit{sparse}). O Código~\ref{lst:hibrida} apresenta a
+implementação, que utiliza \texttt{WeightedRanker} para ponderar os dois
+sinais de relevância. Os pesos adotados (0,4 para o sinal denso e 0,6
+para o BM25) foram definidos empiricamente pela equipe após testes com
+consultas representativas do domínio. A ponderação maior para o BM25
+reflete a observação de que, no contexto de documentação técnica de
+sistemas de gestão, a correspondência lexical com termos específicos do
+produto frequentemente produzia resultados mais precisos do que a
+similaridade semântica pura.
+
+\begin{center}
+\refstepcounter{lstlisting}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Código \thelstlisting.} Busca híbrida no Milvus (dense + BM25).\\
+\textit{Placeholder: inserir depois a implementação da busca híbrida com pesos.}
+}}
+\label{lst:hibrida}
+\end{center}
+
+\subsection{Compactação de memória conversacional}
+
+O gerenciamento de memória conversacional foi implementado com
+sumarização progressiva. Quando o total de caracteres da conversa excede
+um limite configurável, as mensagens antigas são resumidas por um modelo
+de linguagem e substituídas por um resumo compacto. O
+Código~\ref{lst:memoria} apresenta a construção do histórico que é
+enviado ao agente.
+
+\begin{center}
+\refstepcounter{lstlisting}
+\fbox{\parbox{0.9\textwidth}{
+\textbf{Código \thelstlisting.} Construção do histórico com compactação de memória.\\
+\textit{Placeholder: inserir depois a lógica de sumarização e montagem do histórico conversacional.}
+}}
+\label{lst:memoria}
+\end{center}
+
+O processamento de sumarização é executado de forma assíncrona via
+BullMQ, em filas com concorrência configurável e \textit{backoff}
+exponencial, evitando que a operação bloqueie o fluxo de atendimento.
+
+%==================================================
+% Fim do Desenvolvimento
+%==================================================

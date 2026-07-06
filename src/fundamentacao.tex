@@ -1,0 +1,240 @@
+%==================================================
+% CAPÍTULO 2 – FUNDAMENTAÇÃO TEÓRICA
+%==================================================
+\chapter[Fundamentação Teórica]{Fundamentação Teórica}
+\label{chap:fundamentacao}
+
+Este capítulo apresenta os conceitos e abordagens que fundamentam o
+estudo. São discutidos modelos de linguagem, o paradigma
+\textit{Retrieval-Augmented Generation}, suas limitações em
+implementações sequenciais, arquiteturas baseadas em agentes, grafos de
+execução, representação vetorial, gerenciamento de contexto e
+escalabilidade.
+
+%--------------------------------------------------
+\section{Inteligência Artificial Generativa e modelos de linguagem}
+\label{sec:fund_iag_llm}
+
+Modelos de linguagem de grande porte (\textit{Large Language Models},
+LLMs) são sistemas treinados em grandes volumes de texto para prever a
+próxima unidade linguística de uma sequência. A arquitetura
+\textit{Transformer}, proposta por Vaswani et al. (2017)
+\cite{vaswani2017attention}, estabeleceu a base para esses modelos ao
+introduzir o mecanismo de atenção como alternativa a redes recorrentes e
+convolucionais. Segundo Bommasani et al. (2021)
+\cite{bommasani2021foundation}, esses modelos passaram a ser usados em
+tarefas como geração textual, sumarização, resposta a perguntas e
+execução de instruções em linguagem natural. Esse avanço ampliou o campo
+de aplicação da IA generativa, mas também levantou questionamentos sobre
+sua confiabilidade fora de ambientes controlados.
+
+A capacidade de produzir texto coerente não equivale à capacidade de
+responder com base factual segura. Em aplicações corporativas, esse
+problema se torna mais sensível: respostas incorretas, inferências sem
+base documental ou generalizações indevidas podem comprometer atividades
+de atendimento e apoio à decisão. Por isso, autores da área passaram a
+discutir formas de combinar a capacidade linguística dos LLMs com
+mecanismos de acesso a conhecimento externo, de modo a reduzir a
+dependência exclusiva da memória paramétrica do modelo.
+
+Entre essas abordagens, a arquitetura
+\textit{Retrieval-Augmented Generation} (RAG) se consolidou como uma das
+mais recorrentes na literatura recente, por propor a combinação entre
+recuperação de informação e geração de linguagem natural
+\cite{gao2024rag_survey}.
+
+%--------------------------------------------------
+\section{Retrieval-Augmented Generation (RAG)}
+\label{sec:fund_rag}
+
+O paradigma \textit{Retrieval-Augmented Generation} foi formalizado por
+Lewis et al. (2020) \cite{lewis2020rag} como uma arquitetura que combina recuperação de
+informação com geração textual. A consulta do usuário é usada para
+recuperar trechos semanticamente relevantes em uma base externa, e esses
+trechos passam a compor o contexto do modelo gerador. Segundo Lewis et
+al. (2020) \cite{lewis2020rag}, essa estratégia reduz a dependência do conhecimento
+internalizado pelo modelo e favorece respostas apoiadas em fontes mais
+específicas e atualizáveis.
+
+A contribuição do RAG está em viabilizar o uso de modelos de linguagem em
+domínios onde o conhecimento precisa ser constantemente atualizado ou
+validado a partir de bases externas. Em contextos organizacionais, isso
+inclui manuais técnicos, bases de ajuda, documentos normativos e
+repositórios internos. Ainda assim, a qualidade da resposta final
+depende diretamente da qualidade do processo de recuperação. Quando os
+trechos retornados não são adequados ao problema, o modelo gera
+respostas com base em contexto insuficiente ou irrelevante.
+
+Embora o RAG represente um avanço, sua eficácia depende de decisões
+sobre representação vetorial, estratégia de busca, segmentação
+documental e uso do contexto recuperado. Essas limitações ficam mais
+evidentes quando a arquitetura é implementada de forma sequencial e
+rígida.
+
+%--------------------------------------------------
+\section{Limitações de arquiteturas RAG sequenciais}
+\label{sec:fund_limites_rag}
+
+Na implementação mais comum, sistemas RAG seguem um fluxo linear: a
+pergunta é recebida, os documentos são recuperados, o contexto é montado
+e a resposta é gerada. Esse modelo sequencial é útil por sua
+simplicidade, sobretudo em cenários iniciais de implantação. Porém, a
+literatura recente mostra que esse fluxo apresenta limitações quando o
+problema exige refinamento progressivo da busca, reinterpretação da
+consulta ou múltiplas etapas de decisão.
+
+Um dos problemas mais discutidos é a dificuldade de lidar com consultas
+ambíguas ou incompletas. Quando a pergunta chega com pouca precisão, a
+recuperação inicial pode trazer trechos genéricos ou apenas
+tangencialmente relacionados ao caso. O contexto enviado ao modelo deixa
+de ajudar e passa a competir internamente por atenção, o que compromete
+a resposta. Liu et al. (2024) \cite{liu2024lost} demonstraram que
+modelos de linguagem tendem a utilizar melhor as informações posicionadas
+no início ou no final do contexto, com degradação significativa quando a
+informação relevante está no meio de entradas longas. Esse fenômeno,
+tratado na prática como poluição de contexto,
+é comum em cenários de atendimento técnico, onde a formulação do
+problema depende de detalhes operacionais e de negócio.
+
+Outro limite do pipeline sequencial é a ausência de reavaliação durante
+a execução. Depois da primeira recuperação, o sistema normalmente não
+reconsidera a estratégia de busca, não solicita esclarecimentos e não
+escolhe outra ação intermediária antes de responder. Na prática, o
+sistema tende a responder cedo demais, mesmo sem dispor do melhor
+contexto possível. É nesse ponto que a literatura passa a discutir o uso
+de agentes como alternativa.
+
+%--------------------------------------------------
+\section{Arquiteturas baseadas em agentes e uso de ferramentas}
+\label{sec:fund_agentes}
+
+Arquiteturas baseadas em agentes ganharam força à medida que modelos de
+linguagem passaram a ser usados não apenas para gerar a resposta final,
+mas também para participar da execução da tarefa. Wei et al. (2022)
+\cite{wei2022chain} mostraram que a geração de passos intermediários de
+raciocínio melhora a capacidade dos modelos em tarefas complexas.
+Schick et al. (2024) \cite{schick2024toolformer} demonstraram que
+modelos podem aprender a acionar ferramentas externas de forma autônoma.
+Segundo Yao et al. (2023) \cite{yao2023react}, abordagens que combinam
+raciocínio e ação permitem que o modelo decomponha problemas em etapas,
+interaja com fontes externas e revise o próprio caminho durante a
+resolução. Em vez de um fluxo único e fixo, há um processo iterativo em
+que o sistema decide o próximo passo com base no estado atual da tarefa.
+
+Esse tipo de arquitetura é útil quando a primeira interpretação da
+consulta não basta. O modelo pode refinar a busca, acionar uma
+ferramenta específica, resumir saídas intermediárias ou solicitar mais
+contexto antes de formular a resposta final. O ganho não está apenas na
+geração textual, mas na capacidade de adaptar o fluxo ao problema.
+
+Em cenários de atendimento técnico, essa diferença importa. Muitas
+demandas não falham por ausência de informação, mas porque o problema do
+usuário precisa ser melhor interpretado antes que a busca produza
+contexto útil. Nesse sentido, arquiteturas baseadas em agentes aparecem
+na literatura como alternativa para situações em que a resposta depende
+de interação entre raciocínio, recuperação e decisão intermediária.
+
+%--------------------------------------------------
+\section{Grafos de execução e orquestração de estados}
+\label{sec:fund_langgraph}
+
+Com o aumento da complexidade desses sistemas, mecanismos de
+orquestração que representem estados, transições e pontos de decisão
+passaram a ser mais valorizados tanto na literatura quanto na prática de
+desenvolvimento. Arquiteturas baseadas em grafos surgiram como
+alternativa para organizar fluxos de execução compostos por múltiplas
+etapas, ciclos e caminhos condicionais.
+
+Em vez de tratar o processo como uma sequência rígida de passos, a
+modelagem em grafo permite representar nós de execução, arestas de
+transição e condições de continuidade ou interrupção. Essa estrutura é
+útil quando o sistema precisa manter memória do estado atual, repetir
+buscas, interromper o fluxo para pedir mais informações ou combinar
+ferramentas distintas ao longo da tarefa.
+
+Do ponto de vista da engenharia de software, esse modelo também melhora
+a observabilidade da solução. A representação explícita dos estados
+facilita a análise do comportamento do sistema, a depuração de falhas e
+a medição de desempenho por etapa. Em ambientes produtivos, isso importa
+porque o sistema não precisa apenas funcionar; precisa também ser
+compreendido, mantido e evoluído.
+
+%--------------------------------------------------
+\section{Embeddings e busca vetorial}
+\label{sec:fund_embeddings}
+
+A qualidade de um sistema RAG depende fortemente da forma como consultas
+e documentos são representados. Os \textit{embeddings} têm papel
+importante nesse processo, pois convertem textos em vetores numéricos que
+preservam relações de similaridade semântica. Em vez de depender apenas
+de correspondência lexical, a busca passa a considerar proximidade de
+significado entre a consulta e os documentos indexados.
+
+Essa abordagem é útil em contextos empresariais, onde o usuário
+frequentemente descreve o problema em termos informais, incompletos ou
+operacionais. A recuperação vetorial permite localizar trechos
+tecnicamente relacionados mesmo quando as palavras da consulta não
+coincidem com o vocabulário da base documental.
+
+A eficácia dessa recuperação, porém, não depende apenas do modelo de
+embedding \cite{openai2024embeddings}. Segmentação dos documentos,
+estratégia de indexação, filtragem e escolha do mecanismo de busca
+interferem no resultado final. Abordagens híbridas que combinam busca
+vetorial com algoritmos de correspondência lexical como o BM25
+\cite{robertson2009bm25} têm sido adotadas para capturar tanto
+similaridade semântica quanto correspondência exata de termos. Em bases
+extensas, bancos vetoriais têm sido adotados para viabilizar esse tipo
+de consulta em escala, com tempo de resposta adequado a aplicações
+interativas.
+
+%--------------------------------------------------
+\section{Contexto, memória e compactação de informação}
+\label{sec:fund_memoria}
+
+Outro ponto recorrente na literatura sobre sistemas baseados em LLM é o
+controle do contexto fornecido ao modelo. Embora o aumento da janela de
+contexto permita incluir mais informação, isso não implica melhora da
+resposta. Em muitos casos, o excesso de texto amplia o ruído, aumenta o
+custo computacional e dificulta a identificação dos elementos relevantes
+para a tarefa.
+
+Por essa razão, o gerenciamento de contexto passou a ser tratado como um
+problema arquitetural. Estratégias de memória, sumarização e compactação
+de informação se tornaram importantes em sistemas que precisam manter
+histórico, preservar coerência entre etapas e evitar crescimento
+desordenado do \textit{prompt}. Em cenários de atendimento, essa questão
+aparece tanto em interações prolongadas quanto em fluxos onde ferramentas
+diferentes produzem saídas intermediárias que precisam ser reorganizadas
+antes da resposta final.
+
+Memória, nesse contexto, não é acúmulo bruto de mensagens anteriores.
+Trata-se de decidir o que preservar, o que resumir, o que descartar e o
+que reintroduzir no momento adequado da execução. Esse controle é ainda
+mais importante em arquiteturas baseadas em agentes, onde o sistema pode
+passar por múltiplos ciclos antes de concluir uma tarefa.
+
+%--------------------------------------------------
+\section{Escalabilidade e processamento assíncrono}
+\label{sec:fund_escala}
+
+O desempenho de uma solução de IA não depende apenas do modelo
+utilizado, mas também da infraestrutura que sustenta sua execução. Em
+ambientes com múltiplos usuários, tarefas simultâneas e dependência de
+serviços externos, o comportamento do sistema passa a envolver questões
+de concorrência, observabilidade e administração de recursos.
+
+Mecanismos de filas e processamento assíncrono são relevantes nesse
+cenário porque permitem separar etapas custosas, distribuir carga de
+trabalho e controlar tarefas que não precisam ser executadas de forma
+síncrona. Em aplicações de atendimento, essa camada influencia
+diretamente a percepção de latência e a estabilidade do sistema,
+sobretudo quando há múltiplas operações em paralelo.
+
+Uma arquitetura robusta para IA corporativa, portanto, não se resume à
+escolha do modelo de linguagem ou da estratégia de recuperação. Depende
+também de decisões de infraestrutura capazes de sustentar o fluxo de
+execução em condições reais de uso.
+
+%==================================================
+% Fim da Fundamentação Teórica
+%==================================================

@@ -1,0 +1,27 @@
+# Arquivos gerados pelo LaTeX
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.out
+*.synctex
+*.synctex.gz
+*.toc
+*.loa
+*.loq
+*.nav
+*.snm
+*.vrb
+*-blx.bib
+*.run.xml
+
+# Opcional: ignorar o PDF final se você não quiser versioná-lo
+# *.pdf

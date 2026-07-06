@@ -1,0 +1,86 @@
+%==================================================
+% CAPÍTULO 6 – CONCLUSÃO
+%==================================================
+\chapter[Conclusão]{Conclusão}
+\label{chap:conclusao}
+
+%--------------------------------------------------
+\section{Considerações finais}
+\label{sec:consideracoes_finais}
+
+Este trabalho analisou a evolução de uma arquitetura de Inteligência
+Artificial Generativa voltada ao atendimento técnico em uma empresa de
+software do segmento de gestão empresarial. A transição de uma
+abordagem RAG sequencial para uma arquitetura baseada em agentes com
+\textit{loop} de ferramentas foi descrita a partir da experiência
+concreta da equipe de desenvolvimento, incluindo o diagnóstico dos
+problemas, as tentativas de refinamento e a mudança de paradigma.
+
+Os objetivos específicos definidos na introdução foram atendidos ao
+longo do trabalho. O contexto de uso da solução foi descrito no
+Capítulo~\ref{chap:desenvolvimento}, que apresentou o cenário
+corporativo, o perfil dos usuários e as demandas operacionais que
+motivaram o projeto. Os limites da arquitetura inicial foram
+identificados na mesma seção: latência elevada, ruído no contexto
+recuperado e ausência de interação com o usuário diante de consultas
+ambíguas ou incompletas. A evolução proposta foi apresentada em
+detalhe, com a descrição do grafo de execução baseado em agentes, a
+integração com o Model Context Protocol, o mecanismo de
+\textit{guardrail} e as decisões de sustentação em produção, como busca
+híbrida e compactação de memória conversacional. Os ganhos observados
+foram discutidos no Capítulo~\ref{chap:experimentos}, onde a equipe
+reportou melhora na latência, na assertividade das respostas e na
+capacidade do sistema de interagir com o usuário antes de responder.
+
+O estudo evidenciou que a limitação central da arquitetura sequencial
+não era a qualidade do modelo de linguagem ou da base de conhecimento,
+mas a rigidez do fluxo de execução. A impossibilidade de reavaliar a
+estratégia de busca, solicitar esclarecimentos ou adaptar o caminho de
+execução ao problema apresentado comprometia a utilidade da solução em
+cenários que fugiam do padrão mais simples. A arquitetura baseada em
+agentes não eliminou a dependência de recuperação de informação, mas
+introduziu a capacidade de decisão durante a execução, o que permitiu ao
+sistema lidar com situações que antes exigiam intervenção manual.
+
+Cabe reconhecer que a avaliação conduzida possui limitações. Os cenários
+foram simulados, a avaliação foi qualitativa e baseada na percepção da
+equipe de desenvolvimento, e a transição envolveu mudanças simultâneas
+de modelo de linguagem, modelo de \textit{embedding} e arquitetura, o
+que impede isolar a contribuição de cada fator. Ainda assim, os padrões
+observados são consistentes com o que a literatura apresenta sobre os
+ganhos de arquiteturas baseadas em agentes em relação a pipelines RAG
+sequenciais.
+
+%--------------------------------------------------
+\section{Trabalhos futuros}
+\label{sec:trabalhos_futuros}
+
+A partir das limitações identificadas neste estudo, sugerem-se os
+seguintes desdobramentos:
+
+\begin{enumerate}[label=\alph*)]
+    \item \textbf{Avaliação quantitativa formal}: conduzir uma bateria
+    de testes com métricas automatizadas, como \textit{LLM-as-judge}
+    para assertividade e medição instrumentada de latência, de modo a
+    complementar a avaliação qualitativa realizada neste trabalho;
+
+    \item \textbf{Avaliação com usuários reais}: envolver analistas e
+    clientes que utilizam a solução em produção na avaliação das
+    respostas, de modo a reduzir o viés de construção e capturar a
+    percepção de quem depende do sistema no dia a dia;
+
+    \item \textbf{Isolamento de variáveis}: conduzir experimentos
+    controlados que permitam isolar o efeito da mudança arquitetural
+    das mudanças de modelo de linguagem e de \textit{embedding},
+    utilizando o mesmo modelo em ambas as arquiteturas;
+
+    \item \textbf{Expansão para outros domínios}: avaliar se os ganhos
+    observados no contexto de atendimento técnico a sistemas de gestão
+    se reproduzem em outros domínios corporativos com características
+    semelhantes;
+
+    \item \textbf{Orquestração multi-agente}: investigar arquiteturas
+    com múltiplos agentes especializados, onde cada agente é responsável
+    por um domínio ou tipo de tarefa, com um agente orquestrador que
+    distribui as consultas conforme a demanda.
+\end{enumerate}
